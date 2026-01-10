@@ -10,7 +10,6 @@ import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { useForm, Controller } from 'react-hook-form';
 import Dropdown from 'react-native-input-select';
-import React from 'react';
 
 export default function CreateAvatarScreen() {
   const navigation = useNavigation();
@@ -49,7 +48,7 @@ export default function CreateAvatarScreen() {
           )}
           name='characterName'
         />
-        {errors.name && <Text style={{color:'red'}}>Required</Text>}
+        {errors.characterName && <Text style={{color:'red'}}>Name must be between 1 and 50 characters</Text>}
 
         <Controller
           control={control}
@@ -69,7 +68,7 @@ export default function CreateAvatarScreen() {
               onValueChange={onChange}
               onBlur={onBlur}
               style={styles.characterClass}
-              primaryColor='green'
+              primaryColor='#406C96'
               dropdownStyle={styles.characterClass}
               selectedItemStyle={styles.selectedItem}
               placeholderStyle={styles.placeholder}
@@ -111,7 +110,7 @@ const styles = StyleSheet.create({
 
   selectedItem: {
     color: 'white',
-    fontSize: 16,
+    fontSize: 20,
   },
 
   placeholder: {
