@@ -24,7 +24,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#1B2021',
+    backgroundColor: '#282e30',
     alignItems: 'center',
   },
 
@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
   },
 
   button: {
-    color: '#1B2021',
+    color: 'white',
     fontSize: 25,
   },
 
@@ -53,8 +53,8 @@ const styles = StyleSheet.create({
   },
 });
 
-const CustomButton = ({ onPress, title, style, textStyle }) => (
-  <TouchableOpacity onPress={onPress} style={[styles.buttonContainer, style]}>
-    <Text style={[styles.button, textStyle]}>{title}</Text>
+const CustomButton = ({ onPress, title }) => (
+  <TouchableOpacity onPress={onPress} style={styles.buttonContainer}>
+    <Text style={styles.button}>{title}</Text>
   </TouchableOpacity>
 );
