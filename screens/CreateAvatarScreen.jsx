@@ -10,6 +10,7 @@ import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { useForm, Controller } from 'react-hook-form';
 import Dropdown from 'react-native-input-select';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function CreateAvatarScreen() {
   const navigation = useNavigation();
@@ -21,7 +22,24 @@ export default function CreateAvatarScreen() {
   } = useForm({});
 
   // do smthn with main
-  const onSubmit = (data) => navigation.navigate('Main');
+  const onSubmit = async (data) => {
+    const user = {
+      name: data.characterName,
+      class: data.class,
+      avatar: 'blue wizard',
+      level: 1,
+      xp: 0,
+      max_xp: 50,
+      health: 100,
+      max_health: 100,
+      money: 0,
+      tasks: [{}],
+      inventory_items: {},
+    };
+    await saveUserData(user);
+
+    navigation.navigate('Main');
+  };
 
   return (
     <SafeAreaProvider>
@@ -48,7 +66,11 @@ export default function CreateAvatarScreen() {
           )}
           name='characterName'
         />
-        {errors.characterName && <Text style={{color:'red'}}>Name must be between 1 and 50 characters</Text>}
+        {errors.characterName && (
+          <Text style={{ color: 'red' }}>
+            Name must be between 1 and 50 characters
+          </Text>
+        )}
 
         <Controller
           control={control}
@@ -57,27 +79,27 @@ export default function CreateAvatarScreen() {
           }}
           render={({ field: { onChange, onBlur, value } }) => (
             <View style={styles.dropdownContainer}>
-            <Dropdown
-              placeholder='Select a character class...'
-              options={[
-                { label: 'Wizard', value: 'WZ' },
-                { label: 'Druid', value: 'DR' },
-                { label: 'Rogue', value: 'RG' },
-              ]}
-              selectedValue={value}
-              onValueChange={onChange}
-              onBlur={onBlur}
-              style={styles.characterClass}
-              primaryColor='#406C96'
-              dropdownStyle={styles.characterClass}
-              selectedItemStyle={styles.selectedItem}
-              placeholderStyle={styles.placeholder}
-            />
+              <Dropdown
+                placeholder='Select a character class...'
+                options={[
+                  { label: 'Wizard', value: 'Wizard' },
+                  { label: 'Druid', value: 'Druid' },
+                  { label: 'Rogue', value: 'Rogue' },
+                ]}
+                selectedValue={value}
+                onValueChange={onChange}
+                onBlur={onBlur}
+                style={styles.characterClass}
+                primaryColor='#406C96'
+                dropdownStyle={styles.characterClass}
+                selectedItemStyle={styles.selectedItem}
+                placeholderStyle={styles.placeholder}
+              />
             </View>
           )}
           name='class'
         />
-        {errors.class && <Text style={{color:'red'}}>Required</Text>}
+        {errors.class && <Text style={{ color: 'red' }}>Required</Text>}
 
         <CustomButton title='Create' onPress={handleSubmit(onSubmit)} />
 
@@ -96,8 +118,8 @@ const styles = StyleSheet.create({
 
   dropdownContainer: {
     justifyContent: 'center',
-    marginTop: '8%'
-  },  
+    marginTop: '8%',
+  },
 
   characterClass: {
     backgroundColor: '#406C96',
@@ -163,3 +185,15 @@ const CustomButton = ({ onPress, title }) => (
     <Text style={styles.button}>{title}</Text>
   </TouchableOpacity>
 );
+
+const USER_KEY = 'user_data';
+// Save user info
+const saveUserData = async (user) => {
+  try {
+    await AsyncStorage.setItem(USER_KEY, JSON.stringify(user));
+    console.log('User saved:', user);
+  } catch (error) {
+    console.error('Error saving user:', error);
+  }
+};
+

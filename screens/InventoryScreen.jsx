@@ -8,9 +8,8 @@ export default function InventoryScreen() {
 
   return (
     <SafeAreaProvider>
-      <Text>THIS IS THE INVENTORY</Text>
       <SafeAreaView style={styles.container}>
-        <Text>Hey</Text>
+        <Text>THIS IS THE INVENTORY</Text>
         <CustomButton
           title={require('../assets/buttons/add_task_button.png')}
           onPress={() => navigation.navigate('Main')}

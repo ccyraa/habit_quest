@@ -8,8 +8,8 @@ export default function ShopScreen() {
 
   return (
     <SafeAreaProvider>
-      <Text>THIS IS THE SHOP</Text>
       <SafeAreaView style={styles.container}>
+        <Text>THIS IS THE SHOP</Text>
         <CustomButton
           title={require('../assets/buttons/add_task_button.png')}
           onPress={() => navigation.navigate('Main')}

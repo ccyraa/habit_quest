@@ -1,10 +1,46 @@
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, TouchableOpacity, Image, View } from 'react-native';
+import {
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  Image,
+  View,
+  ScrollView,
+} from 'react-native';
 import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useEffect, useState } from 'react';
 
 export default function MainScreen() {
   const navigation = useNavigation();
+  const [name, setName] = useState('');
+  const [level, setLevel] = useState(0);
+  const [userClass, setUserClass] = useState('');
+  const [health, setHealth] = useState(0);
+  const [xp, setXp] = useState(0);
+  const [maxHealth, setMaxHealth] = useState(0);
+  const [maxXp, setMaxXp] = useState(0);
+
+  useEffect(() => {
+    const fetchDetails = async () => {
+      const user = await loadUserData();
+      if (user) {
+        setName(user.name);
+        setLevel(user.level);
+        setUserClass(user.class);
+        setHealth(user.health);
+        setXp(user.xp);
+        setMaxHealth(user.max_health);
+        setMaxXp(user.max_xp);
+      }
+    };
+
+    fetchDetails();
+  }, []);
+
+  const xpRemaining = maxXp - xp;
+  const xpPercentage = (xp / maxXp) * 100;
 
   return (
     <SafeAreaProvider>
@@ -17,7 +53,6 @@ export default function MainScreen() {
         <View style={styles.healthBarContainer}>
           <Image
             source={require('../assets/green_health.png')}
-            // Change depending on health
             style={styles.greenHealthImage}
           />
 
@@ -27,11 +62,11 @@ export default function MainScreen() {
           />
         </View>
 
-        {/* Change to be the user's name and level */}
-        <Text style={styles.userName}>John Doe</Text>
-        <Text style={styles.userLevel}>Level 3 Wizard</Text>
+        <Text style={styles.userName}>{name ? name : 'Error'}</Text>
+        <Text style={styles.userLevel}>
+          Level {level ? level : '-99'} {userClass ? userClass : 'Wizard'}
+        </Text>
 
-        {/* Change based on the user's avatar and pet */}
         <Image
           source={require('../assets/avatars/blue_wizard.png')}
           style={styles.avatar}
@@ -41,25 +76,12 @@ export default function MainScreen() {
           style={styles.pet}
         />
 
-        {/* Change based on max health / user's health */}
-        <Text style={styles.hp}>150/150 HP</Text>
-
-        <CustomButton
-          title={require('../assets/buttons/shop_button.png')}
-          onPress={() => navigation.navigate('Shop')}
-          customeStyle={styles.shopButton}
-        />
-
-        <CustomButton
-          title={require('../assets/buttons/inventory_button.png')}
-          onPress={() => navigation.navigate('Inventory')}
-          customeStyle={styles.inventoryButton}
-        />
+        <Text style={styles.hp}>
+          {health ? health : '-99'}/{maxHealth ? maxHealth : '-99'} HP
+        </Text>
 
         <View style={styles.xpBar}>
-          {/* Change XP based on user's xp levels */}
-          {/* CAN GOT UP IN  6% INTERVALS*/}
-          <View style={[styles.xp, { width: '54%' }]} /> 
+          <View style={[styles.xp, { width: `${xpPercentage}%` }]} />
 
           <View style={styles.lineContainer}>
             {Array.from({ length: 16 }).map((_, i) => (
@@ -68,30 +90,64 @@ export default function MainScreen() {
           </View>
         </View>
 
-        <Text style={styles.xpText}>50 XP till next level</Text>
+        <Text style={styles.xpText}>
+          {xpRemaining ? xpRemaining : '-99'} XP till next level
+        </Text>
 
         <View style={styles.intermediate}></View>
 
-        <View style={styles.task}>
-          {/* Change icon color, task and pic */}
-          <View style={styles.taskIconCircle}>
+        <ScrollView style={styles.scrollView}>
+          <View style={styles.task}>
+            {/* Change icon color, task and pic */}
+            <View style={styles.taskIconCircle}>
+              <Image
+                style={styles.taskIcon}
+                source={require('../assets/icons/water_icon.png')}
+              />
+            </View>
+            <Text style={styles.taskText}>Drink 2L of Water</Text>
             <Image
-              style={styles.taskIcon}
-              source={require('../assets/icons/water_icon.png')}
+              style={styles.taskArrow}
+              source={require('../assets/task_arrow.png')}
             />
           </View>
-          <Text style={styles.taskText}>Drink 2L of Water</Text>
-          <Image
-            style={styles.taskArrow}
-            source={require('../assets/task_arrow.png')}
+
+          <View style={styles.bottomPadding}></View>
+        </ScrollView>
+
+        <View style={styles.navBar}>
+          <CustomButton
+            title={require('../assets/buttons/home_button.png')}
+            onPress={() => navigation.navigate('Main')}
+            customeStyle={styles.homeButton}
+          />
+
+          <CustomButton
+            title={require('../assets/buttons/shop_button2.png')}
+            onPress={() => navigation.navigate('Shop')}
+            customeStyle={styles.shopButton}
+          />
+
+          <View style={styles.addTastEmph}>
+            <CustomButton
+              title={require('../assets/buttons/add_task_button2.png')}
+              onPress={() => navigation.navigate('AddTask')}
+              customeStyle={styles.addTaskButton}
+            />
+          </View>
+
+          <CustomButton
+            title={require('../assets/buttons/profile_button.png')}
+            onPress={() => navigation.navigate('Inventory')}
+            customeStyle={styles.profileButton}
+          />
+
+          <CustomButton
+            title={require('../assets/buttons/settings_button.png')}
+            onPress={() => navigation.navigate('Settings')}
+            customeStyle={styles.settingsButton}
           />
         </View>
-
-        <CustomButton
-          title={require('../assets/buttons/add_task_button.png')}
-          onPress={() => navigation.navigate('AddTask')}
-          customeStyle={styles.addTaskButton}
-        />
 
         <StatusBar style='auto' />
       </SafeAreaView>
@@ -105,11 +161,85 @@ const CustomButton = ({ onPress, title, customeStyle }) => (
   </TouchableOpacity>
 );
 
+const USER_KEY = 'user_data';
+// Load user info
+const loadUserData = async () => {
+  try {
+    const data = await AsyncStorage.getItem(USER_KEY);
+    return data ? JSON.parse(data) : null;
+  } catch (error) {
+    console.error('Error loading user:', error);
+    return null;
+  }
+};
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#282e30',
     alignItems: 'center',
+  },
+
+  bottomPadding: {
+    width: '100%',
+    height: 80,
+  },
+
+  navBar: {
+    width: '100%',
+    height: '12%',
+    position: 'absolute',
+    backgroundColor: '#3B4245',
+    bottom: 0,
+    right: 0,
+    left: 0,
+    boxShadow: '0px 0px 1px 6px #181B1C',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'row',
+  },
+
+  addTastEmph: {
+    backgroundColor: '#282e30',
+    width: '18%',
+    height: '50%',
+    borderRadius: 12,
+    marginBottom: '7%',
+  },
+
+  addTaskButton: {
+    width: '80%',
+    height: '80%',
+    marginLeft: '10%',
+    marginTop: '6%',
+  },
+
+  homeButton: {
+    width: '10%',
+    height: '50%',
+    marginBottom: '8%',
+    right: '15%',
+  },
+
+  shopButton: {
+    width: '10%',
+    height: '50%',
+    marginBottom: '8%',
+    right: '7%',
+  },
+
+  profileButton: {
+    width: '11%',
+    height: '44%',
+    marginBottom: '6%',
+    left: '6%',
+  },
+
+  settingsButton: {
+    width: '11%',
+    height: '44%',
+    marginBottom: '6%',
+    left: '13%',
   },
 
   xpBar: {
@@ -179,14 +309,19 @@ const styles = StyleSheet.create({
     fontSize: 20,
   },
 
+  scrollView: {
+    width: '100%',
+  },
+
   task: {
     backgroundColor: '#3B4245',
-    width: '90%',
-    height: '10%',
+    width: '88%',
+    height: 80,
     borderRadius: 10,
     margin: '2%',
     boxShadow: '0px 6px #181B1C',
     justifyContent: 'center',
+    marginLeft: '6%',
   },
 
   healthBarContainer: {
@@ -238,30 +373,6 @@ const styles = StyleSheet.create({
     height: 300,
     resizeMode: 'contain',
     position: 'absolute',
-  },
-
-  shopButton: {
-    position: 'absolute',
-    width: 55,
-    height: 55,
-    top: '30%',
-    left: '70%',
-  },
-
-  inventoryButton: {
-    position: 'absolute',
-    width: 55,
-    height: 55,
-    top: '30%',
-    left: '83%',
-  },
-
-  addTaskButton: {
-    position: 'absolute',
-    width: 67,
-    height: 67,
-    top: '100%',
-    left: '78%',
   },
 
   avatar: {

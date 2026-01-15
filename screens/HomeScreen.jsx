@@ -11,7 +11,6 @@ export default function HomeScreen() {
       <SafeAreaView style={styles.container}>
         <Text style={styles.headerText}>Habit Quest</Text>
 
-        {/* ONLY SHOW THIS IF AN AVATAR HAS NOT YET BEEN CREATED */}
         <CustomButton title='Create Avatar' onPress={() => navigation.navigate('CreateAvatar')} />
         <CustomButton title='Settings' onPress={() => {navigation.navigate('Settings')}} />
 
