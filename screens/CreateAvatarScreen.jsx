@@ -33,7 +33,7 @@ export default function CreateAvatarScreen() {
       health: 100,
       max_health: 100,
       money: 0,
-      tasks: [{}],
+      tasks: [],
       inventory_items: {},
     };
     await saveUserData(user);
@@ -56,7 +56,7 @@ export default function CreateAvatarScreen() {
             <View style={styles.userInputContainer}>
               <TextInput
                 style={styles.nameInput}
-                placeholder='Name'
+                placeholder='Name: '
                 onBlur={onBlur}
                 onChangeText={onChange}
                 value={value}
@@ -159,7 +159,6 @@ const styles = StyleSheet.create({
     color: 'white',
     fontSize: 40,
     marginTop: '25%',
-    // TODO: Change font to DejaVu Sans or smthn
     fontFamily: 'DejaVu Sans',
     paddingBottom: '20%',
   },

@@ -21,6 +21,7 @@ export default function MainScreen() {
   const [xp, setXp] = useState(0);
   const [maxHealth, setMaxHealth] = useState(0);
   const [maxXp, setMaxXp] = useState(0);
+  const [tasks, setTasks] = useState([]);
 
   useEffect(() => {
     const fetchDetails = async () => {
@@ -33,6 +34,7 @@ export default function MainScreen() {
         setXp(user.xp);
         setMaxHealth(user.max_health);
         setMaxXp(user.max_xp);
+        setTasks(user.tasks);
       }
     };
 
@@ -112,6 +114,24 @@ export default function MainScreen() {
             />
           </View>
 
+          {tasks.map((task, index) => (
+            <View key={task.id ?? index} style={styles.task}>
+              <View
+                style={[
+                  styles.taskIconCircle,
+                  { backgroundColor: `${task.colour}` },
+                ]}
+              >
+                <Image style={styles.taskIcon} source={task.icon} />
+              </View>
+              <Text style={styles.taskText}>{task.name}</Text>
+              <Image
+                style={styles.taskArrow}
+                source={require('../assets/task_arrow.png')}
+              />
+            </View>
+          ))}
+
           <View style={styles.bottomPadding}></View>
         </ScrollView>
 
@@ -138,7 +158,7 @@ export default function MainScreen() {
 
           <CustomButton
             title={require('../assets/buttons/profile_button.png')}
-            onPress={() => navigation.navigate('Inventory')}
+            onPress={() => navigation.navigate('Home')}
             customeStyle={styles.profileButton}
           />
 
